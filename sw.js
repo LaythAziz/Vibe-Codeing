@@ -1,4 +1,4 @@
-const CACHE="vibe-academy-v2";
+const CACHE="vibe-academy-v3";
 const CORE=["./","./index.html","./supabase-config.js","./academy-auth.js","./progress.js","./manifest.webmanifest","./icon.svg","./pwa.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
