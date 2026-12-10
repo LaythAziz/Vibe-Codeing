@@ -1,0 +1,11 @@
+grant insert,update,delete on public.courses,public.modules,public.lessons,public.project_challenges,public.announcements to authenticated;
+grant update,delete on public.certificates to authenticated;
+grant update on public.project_submissions to authenticated;
+grant insert,update,delete on public.quizzes,public.quiz_questions to authenticated;
+grant select on public.student_projects to anon;
+create policy "staff insert quizzes" on public.quizzes for insert to authenticated with check(private.is_staff());
+create policy "staff update quizzes" on public.quizzes for update to authenticated using(private.is_staff()) with check(private.is_staff());
+create policy "staff delete quizzes" on public.quizzes for delete to authenticated using(private.is_staff());
+create policy "staff insert quiz questions" on public.quiz_questions for insert to authenticated with check(private.is_staff());
+create policy "staff update quiz questions" on public.quiz_questions for update to authenticated using(private.is_staff()) with check(private.is_staff());
+create policy "staff delete quiz questions" on public.quiz_questions for delete to authenticated using(private.is_staff());
