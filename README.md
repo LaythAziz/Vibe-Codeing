@@ -15,7 +15,9 @@
 - إعداد العميل العام في `supabase-config.js` يحتوي publishable key فقط. لا تضع Service Role Key في الواجهة أو GitHub.
 - مخطط قاعدة البيانات في `supabase/migrations/`.
 - محتوى المسار الأساسي في `supabase/seed.sql`.
-- Edge Functions المنشورة: `grade-quiz`, `issue-certificate`, `delete-account`.
+- Edge Functions المنشورة: `grade-quiz`, `issue-certificate`, `delete-account`, `vibe-ai`.
+
+لتمكين Vibe AI أضف `OPENAI_API_KEY` إلى Supabase Edge Function Secrets. المساعد يستخدم Responses API، ولا يتم وضع مفتاح OpenAI في ملفات الواجهة. راجع [OpenAI API quickstart](https://platform.openai.com/overview).
 
 ## إعداد تسجيل الدخول
 البريد وكلمة المرور يستخدمان Supabase Auth. يلزم ضبط Site URL وRedirect URLs في Authentication > URL Configuration على رابط GitHub Pages المنشور ورابط localhost للتطوير.
