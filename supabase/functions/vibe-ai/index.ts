@@ -9,6 +9,7 @@ Deno.serve(async(req:Request)=>{
  const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  const {data:auth}=await db.auth.getUser(token);if(!auth.user)return json({error:"سجّل الدخول لاستخدام Vibe AI."},401);
+ const {count:usage}=await db.from("ai_usage").select("id",{count:"exact",head:true}).eq("user_id",auth.user.id).gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString());if((usage||0)>=25)return json({error:"وصلت إلى الحد اليومي للمساعد (25 سؤالاً). حاول غداً."},429);await db.from("ai_usage").insert({user_id:auth.user.id});
  const body=await req.json().catch(()=>({}));
  if(typeof body.message!=="string"||!body.message.trim()||body.message.length>4000)return json({error:"اكتب سؤالاً لا يتجاوز 4000 حرف."},400);
  const history=Array.isArray(body.history)?body.history.slice(-8).filter((x:any)=>["user","assistant"].includes(x.role)&&typeof x.content==="string").map((x:any)=>({role:x.role,content:x.content.slice(0,4000)})):[];
