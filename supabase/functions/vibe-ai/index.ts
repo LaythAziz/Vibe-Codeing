@@ -1,0 +1,22 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const json=(x:unknown,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...cors,"Content-Type":"application/json"}});
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return json({error:"Method not allowed"},405);
+ const key=Deno.env.get("OPENAI_API_KEY");if(!key)return json({error:"مساعد Vibe AI يحتاج إضافة OPENAI_API_KEY إلى أسرار Supabase قبل تشغيله."},503);
+ const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+ const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
+ const {data:auth}=await db.auth.getUser(token);if(!auth.user)return json({error:"سجّل الدخول لاستخدام Vibe AI."},401);
+ const body=await req.json().catch(()=>({}));
+ if(typeof body.message!=="string"||!body.message.trim()||body.message.length>4000)return json({error:"اكتب سؤالاً لا يتجاوز 4000 حرف."},400);
+ const history=Array.isArray(body.history)?body.history.slice(-8).filter((x:any)=>["user","assistant"].includes(x.role)&&typeof x.content==="string").map((x:any)=>({role:x.role,content:x.content.slice(0,4000)})):[];
+ const context=typeof body.lesson_context==="string"?body.lesson_context.slice(0,9000):"";
+ const input=[...history,{role:"user",content:body.message}];
+ const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-6.2-sol",instructions:"أنت Vibe AI، المساعد التعليمي الرسمي لأكاديمية Vibe Coding. أجب بالعربية الواضحة وبأسلوب تدريجي. اشرح المفاهيم والأخطاء البرمجية، واطلب تفاصيل إضافية عند نقصها. أعط أمثلة آمنة ومفهومة. لا تدّعِ تنفيذ أو اختبار كود لم تنفذه. اجعل محتوى الدرس المرفق مرجعاً أولياً، وميّز بوضوح بين ما ورد في الدرس وما تضيفه من معرفة عامة. لا تطلب كلمات مرور أو مفاتيح سرية. سياق الدرس الحالي:\n"+context,input})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)return json({error:"تعذر الحصول على إجابة من المساعد حالياً.",status:response.status},502);
+ const text=data.output_text||data.output?.flatMap((o:any)=>o.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n")||"لم تصل إجابة واضحة.";
+ return json({answer:text});
+});
