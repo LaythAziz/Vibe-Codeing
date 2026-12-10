@@ -43,7 +43,8 @@ async function adminView(){if(!session||!["admin","instructor"].includes(profile
 $("#authOpen").onclick=()=>session?render("account"):showAuth();
 modal.addEventListener("click",e=>{if(e.target===modal)modal.hidden=true;});
 app.addEventListener("click",e=>{const a=e.target.closest('[data-action="quiz"]');if(a){quizForLesson(window.currentLesson||Number((document.querySelector(".eyebrow")?.textContent.match(/LESSON (\d+)/)||[])[1]));}});
-app.addEventListener("click",()=>setTimeout(()=>{if(session)syncProgress();},0));
+async function syncLocalProgress(){if(!session)return;const local=new Set(JSON.parse(localStorage.getItem("vibe-academy-done")||"[]"));const {data:rows}=await supabase.from("lessons").select("id,legacy_id").in("legacy_id",lessons.map(l=>l.id));const payload=(rows||[]).map(x=>({user_id:session.user.id,lesson_id:x.id,completed:local.has(x.legacy_id),completed_at:local.has(x.legacy_id)?new Date().toISOString():null}));if(payload.length)await supabase.from("lesson_progress").upsert(payload,{onConflict:"user_id,lesson_id"});}
+app.addEventListener("click",()=>setTimeout(()=>{if(session)syncLocalProgress();},0));
 app.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;const v=b.dataset.view;if(v==="account")accountView();if(v==="vibelab")labView();if(v==="admin")adminView();});
 window.addEventListener("storage",e=>{if(e.key==="vibe-academy-done")syncProgress();});
 const originalShowLesson=window.showLesson;if(typeof originalShowLesson==="function"){window.showLesson=function(id){originalShowLesson(id);const footer=app.querySelector(".lesson-footer");if(footer&&!footer.querySelector('[data-action="quiz"]')){const b=document.createElement("button");b.className="secondary";b.dataset.action="quiz";b.textContent="اختبر فهمك";footer.insertBefore(b,footer.lastElementChild);}window.currentLesson=id;};}
