@@ -17,5 +17,5 @@ drop policy if exists "certificate verification is public" on public.certificate
 create policy "certificate verification for visitors" on public.certificates for select to anon using(revoked_at is null);
 create policy "certificate verification or staff" on public.certificates for select to authenticated using(revoked_at is null or private.is_staff());
 drop policy if exists "owners and public projects read" on public.student_projects;
-create policy "public projects for visitors" on public.student_projects for select to anon using(visibility='public');
+create policy "public projects for visitors" on public.student_projects for select to anon using(visibility in ('public','unlisted'));
 create policy "public or owned projects for users" on public.student_projects for select to authenticated using(visibility='public' or user_id=(select auth.uid()) or private.is_staff());
