@@ -16,5 +16,7 @@ jobs:
         run: |
           node --check progress.js
           node --check academy-auth.js
+          node --check pwa.js
+          node --check supabase-config.js
       - name: Unit tests
         run: node --test tests/*.test.js
