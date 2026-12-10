@@ -1,0 +1,10 @@
+project_id = "tpabpvhlwpmmbfdkjhoy"
+
+[functions.grade-quiz]
+verify_jwt = true
+[functions.issue-certificate]
+verify_jwt = true
+[functions.delete-account]
+verify_jwt = true
+[functions.vibe-ai]
+verify_jwt = true
